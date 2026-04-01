@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Analytics Dashboard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f5f3; color: #1a1a1a; }
+    #root { max-width: 860px; margin: 2rem auto; background: #fff; border-radius: 12px; border: 0.5px solid #ddd; padding: 1.5rem; }
+    h1 { font-size: 18px; font-weight: 500; margin-bottom: 1.5rem; color: #1a1a1a; }
+    button { font-family: inherit; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useRef, useEffect } = React;
+
+    const users = [
+      {u:"admin",e:"kkunji@hbku.edu.qa",last:"2026-03-18"},
+      {u:"elbasir",e:"aelbasir@hbku.edu.qa",last:"2018-10-18"},
+      {u:"rmall",e:"rmall@hbku.edu.qa",last:"2026-04-01"},
+      {u:"ccmm",e:"cbmacdo@umich.edu",last:"2018-11-21"},
+      {u:"esegal",e:"evelyne.segal-bendirdjian@inserm.fr",last:"2018-11-24"},
+      {u:"min6",e:"limin@nicemice.cn",last:"2018-11-26"},
+      {u:"camillo",e:"camillo.rosano@gmail.com",last:null},
+      {u:"flyinthebluesea",e:"flyinthebluesea@gmail.com",last:"2018-11-29"},
+      {u:"gerkab",e:"kaber@uni-duesseldorf.de",last:"2019-03-02"},
+      {u:"ttbek",e:"ttbek0@gmail.com",last:null},
+      {u:"sezekiel",e:"se3225@mun.ca",last:"2025-02-12"},
+      {u:"amrozek",e:"amrozek@tulane.edu",last:"2025-02-18"},
+      {u:"pandacdt",e:"caitlindanielle2011@hotmail.com",last:"2025-02-26"},
+      {u:"shorwi3",e:"shorwi3@emory.edu",last:null},
+      {u:"jbwung",e:"junboer112@icloud.com",last:"2025-03-03"},
+      {u:"luca",e:"luca.nr@libero.it",last:null},
+      {u:"rmcdonell2",e:"rmcdonell2@unl.edu",last:null},
+      {u:"tundeke97",e:"2356515451@qq.com",last:"2025-03-11"},
+      {u:"sowmiya",e:"sowmiyabru.arun@gmail.com",last:null},
+      {u:"aflayhan",e:"ali.flayhan@stjude.org",last:null},
+      {u:"lqbzlfsjk",e:"ssbe22@gmail.com",last:null},
+      {u:"lllllms",e:"17806022501@163.com",last:"2025-11-05"},
+      {u:"jayashrita",e:"jayashrita.debnath@biophys.mpg.de",last:"2025-04-01"},
+      {u:"xdchen",e:"xdchen@hunnu.edu.cn",last:"2025-04-06"},
+      {u:"georg183",e:"georg.schwarzkopf@pharmazie.uni-freiburg.de",last:null},
+      {u:"eurosea",e:"ak@eurosea.de",last:null},
+      {u:"aditidey",e:"aditidey@iitg.ac.in",last:null},
+      {u:"faiz",e:"faiz@inito.com",last:"2025-04-29"},
+      {u:"faizakram009",e:"initocommon@gmail.com",last:null},
+      {u:"1158773605",e:"liulu1@shanghaitech.edu.cn",last:"2025-05-08"},
+      {u:"mwillis",e:"m-a.willis@wsu.edu",last:null},
+      {u:"mbolz",e:"marlena.bolz@helmoltz-hzi.de",last:"2025-05-05"},
+      {u:"mbolzz",e:"marlena.bolz@helmholtz-hzi.de",last:null},
+      {u:"ezw2487",e:"eli.wenger.95@gmail.com",last:null},
+      {u:"eliwenger",e:"ezw2487@sas.upenn.edu",last:null},
+      {u:"amar",e:"amarjeetyadav.rs.bce23@itbhu.ac.in",last:"2025-05-07"},
+      {u:"bkhushboo",e:"khushboobhagat.rs.bce23@itbhu.ac.in",last:"2026-02-28"},
+      {u:"gzu503",e:"859038074@qq.com",last:null},
+      {u:"gzuxw",e:"859038074x@gmail.com",last:"2025-05-11"},
+      {u:"kimcho452",e:"hyunwoo452@gm.gist.ac.kr",last:"2025-05-13"},
+      {u:"johanna",e:"johanna.wallbaum@pharmazie.uni-marburg.de",last:null},
+      {u:"marklee",e:"Mgabri3@umbc.edu",last:"2025-06-04"},
+      {u:"ebungay",e:"ethan.bungay@bristol.ac.uk",last:"2025-06-05"},
+      {u:"lbiju2",e:"lbiju2@uic.edu",last:"2025-06-09"},
+      {u:"shihuachen",e:"shihuachen@stu.pku.edu.cn",last:"2025-06-11"},
+      {u:"ffluol",e:"ffluol01@outlook.com",last:"2025-06-19"},
+      {u:"jodes34",e:"joseph.descarreaux.1@ulaval.ca",last:null},
+      {u:"atsagkarakou",e:"anastasia.tsagkarakou@unina.it",last:"2025-06-23"},
+      {u:"arturocdr",e:"arturo.cdr@cpr.ku.dk",last:null},
+      {u:"caojiabao",e:"caojiabao@im.ac.cn",last:null},
+      {u:"profoundtx2020",e:"mgerashchenko@profoundtx.com",last:null},
+      {u:"vishal",e:"vishal_rs@pbi.ac.in",last:"2025-07-02"},
+      {u:"gabelord",e:"gndelon@emory.edu",last:"2025-10-03"},
+      {u:"wtliaf",e:"wtliaf@connect.ust.hk",last:"2025-08-01"},
+      {u:"ladimafakher",e:"ladan.mafakher@gmail.com",last:"2025-11-16"},
+      {u:"hzeghal",e:"zeghah@rpi.edu",last:null},
+      {u:"fmk12123",e:"fmkervann@gmail.com",last:"2025-07-13"},
+      {u:"laurent",e:"lauren.claire.turner@gmail.com",last:"2025-08-13"},
+      {u:"bastifantasti",e:"latwiel@veraxa.com",last:null},
+      {u:"dkumar02",e:"dilip.kumar@ashoka.edu.in",last:"2025-07-17"},
+      {u:"huxtal",e:"hux@crystal.harvard.edu",last:"2025-07-17"},
+      {u:"ajithk",e:"ajithk@iisc.ac.in",last:null},
+      {u:"petercuhk4313",e:"petercuhk4313@gmail.com",last:"2025-07-19"},
+      {u:"ouoting",e:"ouoninting@gmail.com",last:"2025-07-21"},
+      {u:"ouotting",e:"ouoninting@163.com",last:null},
+      {u:"jacobtlale",e:"u20607190@tuks.co.za",last:"2025-07-24"},
+      {u:"vishal123",e:"vshlchoudhary47@gmail.com",last:"2025-08-01"},
+      {u:"pablo",e:"pablogenave@gmail.com",last:"2025-07-30"},
+      {u:"zo111",e:"z.ou3@newcastle.ac.uk",last:null},
+      {u:"cbrizzee",e:"corey.brizzee@gmail.com",last:"2025-07-30"},
+      {u:"peterc",e:"1155160312@link.cuhk.edu.hk",last:"2025-08-02"},
+      {u:"rafal",e:"rmazgaj@ibb.waw.pl",last:"2025-08-04"},
+      {u:"lauren",e:"lauren.turner@isomerase.co.uk",last:null},
+      {u:"jesusv",e:"jovazqu@emory.edu",last:"2026-02-19"},
+      {u:"yczheng",e:"yzheng43@ncsu.edu",last:null},
+      {u:"joaoholandadoc",e:"joaoholanda97@gmail.com",last:"2025-08-14"},
+      {u:"jcc31964",e:"jcc31964@uga.edu",last:null},
+      {u:"kbialik",e:"k.e.bialik2@newcastle.ac.uk",last:"2025-08-19"},
+      {u:"colegreg",e:"gregory.cole@utoronto.ca",last:null},
+      {u:"alejandro",e:"agarrubio@gmail.com",last:null},
+      {u:"lucassouzasan",e:"lucas.santosouza@outlook.com",last:"2025-08-25"},
+      {u:"miniq",e:"miniqwater@gmail.com",last:"2025-08-25"},
+      {u:"inseong",e:"ppinseong@naver.com",last:"2025-08-26"},
+      {u:"jianing",e:"jl2594@cam.ac.uk",last:"2025-08-29"},
+      {u:"rc259",e:"rc259@stu.sqxy.edu.cn",last:null},
+      {u:"lzysjtu",e:"lzysjtu@sjtu.edu.cn",last:"2025-09-02"},
+      {u:"chengliang",e:"cl_xiao@sjtu.edu.cn",last:"2025-09-02"},
+      {u:"pateldhaval",e:"dhaval.patel@gbu.edu.in",last:"2025-09-02"},
+      {u:"alixhar",e:"alix.harlington@adelaide.edu.au",last:null},
+      {u:"alixhar99",e:"alix.harlington@gmail.com",last:null},
+      {u:"hanuman",e:"bo20m21p100001@iith.ac.in",last:"2025-09-05"},
+      {u:"yunfluo",e:"luoyunfeng@westlake.edu.cn",last:"2025-09-08"},
+      {u:"trvdw",e:"tom.van-de-wijngaart@univ-rennes.fr",last:null},
+      {u:"tvdw",e:"tomw0403@gmail.com",last:null},
+      {u:"lys0902",e:"lys0902@korea.ac.kr",last:"2025-09-17"},
+      {u:"ninian86",e:"ninianpremprashanth@drreddys.com",last:"2025-09-17"},
+      {u:"tongliang",e:"tl.zhou2020@gmail.com",last:"2025-09-19"},
+      {u:"ernierockets",e:"birchfieldas@vcu.edu",last:"2025-09-22"},
+      {u:"saurabh7",e:"saurabh.dalvi.07.07@gmail.com",last:null},
+      {u:"jljl",e:"lea.jaenisch@psi.ch",last:"2025-09-23"},
+      {u:"jlprot",e:"jose.luis.barra@unc.edu.ar",last:"2025-09-23"},
+      {u:"alirosenberg",e:"ali@curekcnh1.org",last:"2025-09-30"},
+      {u:"leas",e:"schroeder-lea@web.de",last:"2025-10-01"},
+      {u:"weize",e:"wangweize@hsc.pku.edu.cn",last:"2025-10-04"},
+      {u:"ami11",e:"alzbetamicuchova00@gmail.com",last:"2025-10-04"},
+      {u:"sveskimagi",e:"sveskimagi@ucsd.edu",last:null},
+      {u:"gideonm",e:"gideonm@miltenyi.com",last:"2025-10-08"},
+      {u:"francis",e:"s4785547@student.uq.edu.au",last:"2025-10-14"},
+      {u:"chastings780",e:"chastings780@gmail.com",last:"2025-10-09"},
+      {u:"elizadr",e:"eliza.dr@yandex.ru",last:"2026-01-27"},
+      {u:"nsolta",e:"negar.soltani@chem.uzh.ch",last:"2025-10-16"},
+      {u:"bkaplani",e:"bkaplani@uwo.ca",last:null},
+      {u:"mbier",e:"maxime.bierre@ibs.fr",last:"2025-10-17"},
+      {u:"gazla",e:"gareth.wright@essex.ac.uk",last:"2025-11-07"},
+      {u:"d001",e:"douyanshu84@163.com",last:null},
+      {u:"trowitzs",e:"trowitzsch@biochem.uni-frankfurt.de",last:"2025-10-24"},
+      {u:"ahalloran",e:"abbywhb7@gmail.com",last:null},
+      {u:"jhalloran",e:"jhalloran@ccsdli.org",last:"2025-11-08"},
+      {u:"tiffany84",e:"tiffanyloh@zjhlgroup.com",last:null},
+      {u:"mkinjal98",e:"kinjal23@iiserb.ac.in",last:"2025-11-28"},
+      {u:"hannahantonyraj",e:"hannahantonyraj@gmail.com",last:null},
+      {u:"xlourdes",e:"xlourdes@iqf.csic.es",last:"2025-10-30"},
+      {u:"rbauer",e:"rbauer9@huskers.unl.edu",last:"2025-11-04"},
+      {u:"evegan",e:"ezequielgullermo@gmail.com",last:"2025-11-04"},
+      {u:"giannisandrone",e:"giannisandrone@gmail.com",last:null},
+      {u:"maulitto",e:"martina.aulitto@unina.it",last:"2025-11-10"},
+      {u:"thanhdat",e:"phamthanhdat_t66@hus.edu.vn",last:null},
+      {u:"guoyanchun",e:"guo_yanchun@163.com",last:"2025-11-11"},
+      {u:"sajedeh",e:"Sajedeh79ahangar@gmail.com",last:"2025-11-13"},
+      {u:"lfonne",e:"lfonne@its.jnj.com",last:"2026-03-12"},
+      {u:"vanyar",e:"protein.vanyar@gmail.com",last:"2025-11-13"},
+      {u:"rccarpina",e:"rccarpina@gm.gist.ac.kr",last:null},
+      {u:"yzhuang",e:"huangyanzhang24@mail.ucas.ac.cn",last:null},
+      {u:"yanzhanghuang",e:"huangyanzhang24@mails.ucas.ac.cn",last:null},
+      {u:"tensyanfei",e:"tensyanfei@163.com",last:"2025-11-13"},
+      {u:"evanl",e:"evanleblanc444@gmail.com",last:"2025-11-14"},
+      {u:"abishekacog",e:"babishek@aganitha.ai",last:null},
+      {u:"nima7",e:"nima7baradaran@gmail.com",last:"2025-11-19"},
+      {u:"subhalakshmi",e:"subhalakshmi.kandavel@gmail.com",last:null},
+      {u:"subha",e:"subhalakshmi@aganitha.ai",last:null},
+      {u:"ycw77322",e:"ycwang322@gmail.com",last:"2025-11-21"},
+      {u:"ranit",e:"raniters.rs7@gmail.com",last:null},
+      {u:"ranits",e:"ranit.sarkar@students.iiserpune.ac.in",last:null},
+      {u:"prprgood",e:"307s1@naver.com",last:"2025-11-23"},
+      {u:"shrikantnema",e:"drshrikantnema@gmail.com",last:"2025-11-23"},
+      {u:"rntcrpn13",e:"renzcarpina13@gmail.com",last:null},
+      {u:"lohse",e:"stefan.lohse@leibniz-inm.de",last:"2025-11-26"},
+      {u:"clarissarodrigues",e:"clarirsouz@gmail.com",last:"2025-12-09"},
+      {u:"zhangyu",e:"577946115@qq.com",last:"2025-12-01"},
+      {u:"bobschiffrin",e:"b.schiffrin@leeds.ac.uk",last:"2025-12-01"},
+      {u:"mxy2519",e:"mxy2519@163.com",last:"2025-12-02"},
+      {u:"paulkuemmel",e:"kuemmel@pharmchem.uni-frankfurt.de",last:null},
+      {u:"mothi",e:"mothishwarxs@gmail.com",last:"2025-12-03"},
+      {u:"akermani",e:"akermani@meso-scale.com",last:"2025-12-03"},
+      {u:"mayuri",e:"kondamayuri2@gmail.com",last:null},
+      {u:"tomlol",e:"liwilliamthomas1128@gmail.com",last:"2025-12-04"},
+      {u:"suryasingh",e:"suryabioinfo@gmail.com",last:null},
+      {u:"abalola",e:"abalola@itqb.unl.pt",last:"2025-12-04"},
+      {u:"spec3000",e:"braginets-i@mail.ru",last:null},
+      {u:"mdsaad",e:"trmohammedsaad03@gmail.com",last:"2025-12-15"},
+      {u:"rushali",e:"2401001005@gbu.edu.in",last:"2025-12-13"},
+      {u:"gumennaia",e:"gumennaia.iad@gmail.com",last:"2025-12-16"},
+      {u:"gumennaya",e:"Gumennaia.IaD@phystech.edu",last:null},
+      {u:"ymwang76",e:"ymwang76@gmail.com",last:"2025-12-16"},
+      {u:"aaronjacob7",e:"aaronjacob45229@gmail.com",last:null},
+      {u:"marg",e:"gette.ms@phystech.edu",last:null},
+      {u:"mgette",e:"margarita.gette@gmail.com",last:null},
+      {u:"chen",e:"m3909657@gmail.com",last:"2025-12-18"},
+      {u:"rafpermon",e:"rperez@iqf.csic.es",last:"2025-12-17"},
+      {u:"prim",e:"shenby@pku.edu.cn",last:"2025-12-19"},
+      {u:"qianguo",e:"Guoqian36369@163.com",last:null},
+      {u:"saji",e:"Sajedeh79ahangar@gmail.com",last:"2026-01-04"},
+      {u:"nirmala",e:"nirmala884722@gmail.com",last:null},
+      {u:"biochemist",e:"chemlukras@gmail.com",last:"2026-01-05"},
+      {u:"zeyn",e:"za94552@gmail.com",last:null},
+      {u:"rlaplante",e:"rlaplante@coh.org",last:"2026-01-05"},
+      {u:"idansr",e:"aydanassiri470@gmail.com",last:"2026-01-06"},
+      {u:"xiaoqi",e:"qiyao.shen@helmholtz-hips.de",last:"2026-01-06"},
+      {u:"shahnaaz",e:"shahnaazp1010@gmail.com",last:"2026-01-06"},
+      {u:"mbsosa",e:"maxbsosa@gmail.com",last:"2026-01-10"},
+      {u:"arron",e:"aaronhyman40@gmail.com",last:"2026-01-08"},
+      {u:"prasanthpadala",e:"prasanthpadala@gmail.com",last:null},
+      {u:"weibuwang",e:"weibuwang@163.com",last:"2026-01-15"},
+      {u:"chatrax8419",e:"rakeshc@instem.res.in",last:null},
+      {u:"tubai8419",e:"rakesh_chatterjee@outlook.com",last:null},
+      {u:"inseong89",e:"inseong@krict.re.kr",last:"2026-01-21"},
+      {u:"vijayashankar",e:"nataraj.vijayashankar@gmail.com",last:null},
+      {u:"roosterhen",e:"prpsc@soongsil.ac.kr",last:"2026-01-24"},
+      {u:"roosterhen32",e:"noup3322@gmail.com",last:null},
+      {u:"sumambiochem",e:"sumambiochem@yahoo.com",last:"2026-01-27"},
+      {u:"nirmala07",e:"manoj842789@gmail.com",last:"2026-01-25"},
+      {u:"elsa",e:"egarcin@umbc.edu",last:null},
+      {u:"tolyayan",e:"tlja.mikhajjlv@gmail.com",last:"2026-01-29"},
+      {u:"crystallopups",e:"vovap.s2035@gmail.com",last:"2026-01-26"},
+      {u:"vijaya90",e:"karanamgayee90@gmail.com",last:"2026-01-26"},
+      {u:"mhuynh",e:"minhsang.huynh@uhn.ca",last:null},
+      {u:"sminh",e:"huynhminhsang2804@gmail.com",last:"2026-02-04"},
+      {u:"izzy4926",e:"ib221@ic.ac.uk",last:null},
+      {u:"izzy15",e:"isabelle.beddows21@imperial.ac.uk",last:null},
+      {u:"bsgoldman",e:"barry@nyxbioscience.com",last:"2026-01-28"},
+      {u:"ming",e:"yminglin@gmail.com",last:"2026-02-05"},
+      {u:"huaying",e:"18-dhy@sjtu.edu.cn",last:"2026-01-29"},
+      {u:"hling4",e:"hling4@uwo.ca",last:"2026-02-04"},
+      {u:"buildone",e:"buildone@163.com",last:null},
+      {u:"kleduc",e:"kleduc@cshawi.ca",last:"2026-02-02"},
+      {u:"thiloma",e:"thiloma2001@gmail.com",last:"2026-02-03"},
+      {u:"skyto",e:"skytolya@ya.ru",last:"2026-02-20"},
+      {u:"w24009939",e:"w24009939@northumbria.ac.uk",last:"2026-02-03"},
+      {u:"uqmsorbe",e:"uqmsorbe@uq.edu.au",last:null},
+      {u:"hshong",e:"hwaseok.hong@cj.net",last:"2026-02-04"},
+      {u:"choward",e:"c.howard2@uq.edu.au",last:null},
+      {u:"xinyi",e:"xchen347@ucr.edu",last:null},
+      {u:"nicolas",e:"nmalenfant@cnete.qc.ca",last:null},
+      {u:"esha",e:"eshaameen974@gmail.com",last:"2026-02-11"},
+      {u:"tlazar",e:"tamas.lazar@vub.be",last:"2026-02-16"},
+      {u:"adityadvd3",e:"adityadvd3@gmail.comq",last:null},
+      {u:"sude",e:"onbasilisude@gmail.com",last:"2026-02-17"},
+      {u:"lisezakh",e:"zakhalice@gmail.com",last:"2026-02-19"},
+      {u:"flegler",e:"florian.flegler@pharmazie.uni-marburg.de",last:"2026-02-22"},
+      {u:"donya",e:"donya.afsharjahanshahi@gmail.com",last:null},
+      {u:"jimin",e:"jmjm334@postech.ac.kr",last:"2026-02-24"},
+      {u:"eunhye",e:"eunhye@postech.ac.kr",last:"2026-02-24"},
+      {u:"klaryn",e:"kong_kiat_whye@a-star.edu.sg",last:"2026-02-27"},
+      {u:"cornel",e:"cornel.niederhauser@unibe.ch",last:"2026-02-26"},
+      {u:"vmariaule",e:"vincent.mariaule@gmail.com",last:"2026-03-20"},
+      {u:"puxian",e:"2387618530@qq.com",last:"2026-03-06"},
+      {u:"karthick",e:"karthick@eee.sastra.edu",last:null},
+      {u:"qara",e:"rahimianmohammadreza66@gmail.com",last:"2026-02-27"},
+      {u:"saira",e:"biochmistss752@gmail.com",last:"2026-03-02"},
+      {u:"mariana",e:"mariana.amalia@gmail.com",last:null},
+      {u:"martinxtsui",e:"martin.x.tsui@gmail.com",last:null},
+      {u:"iliamute",e:"dog-212@yandex.ru",last:"2026-03-04"},
+      {u:"fratapiap",e:"francisca.tapia@usach.cl",last:null},
+      {u:"vshnvshn",e:"aydar.bikmullin@gmail.com",last:"2026-03-06"},
+      {u:"ryoga",e:"maleicacid.1023@gmail.com",last:"2026-03-06"},
+      {u:"sandy1986sai",e:"Sandip_sbtbi@yahoo.com",last:null},
+      {u:"marc1557",e:"m.ramos.sala@gmail.com",last:null},
+      {u:"monika",e:"m.pathak@nottingham.ac.uk",last:"2026-03-11"},
+      {u:"kerstel",e:"kerstel@hhu.de",last:"2026-03-16"},
+      {u:"kunjapur",e:"kunjapur@udel.edu",last:"2026-03-16"},
+      {u:"mebit",e:"me.bittencourte@usp.br",last:"2026-03-13"},
+      {u:"alexdr",e:"alejandro.delgado@ipicyt.edu.mx",last:"2026-03-14"},
+      {u:"rogerml",e:"rogermoralesluna@gmail.com",last:"2026-03-14"},
+      {u:"john",e:"1589662202@qq.com",last:"2026-03-14"},
+      {u:"ruixue",e:"cuiruixue1989@163.com",last:null},
+      {u:"ruixue1989",e:"crx12503@rjh.com.cn",last:"2026-03-16"},
+      {u:"minhan",e:"minhangxin5@gmail.com",last:"2026-03-17"},
+      {u:"yishuang",e:"piysh@shanghaitech.edu.cn",last:null},
+      {u:"yishuang2",e:"yishuang.pi2@allist.com.cn",last:"2026-04-01"},
+      {u:"mariademopu",e:"mariedemou@gmail.com",last:null},
+      {u:"tanaz",e:"tanazsafique01@gmail.com",last:"2026-03-26"},
+      {u:"samswift",e:"samuel.swift@colorado.edu",last:"2026-03-23"},
+      {u:"sudhanshu",e:"rajputsudhanshuiit@gmail.com",last:null},
+      {u:"femgold",e:"michael.areola@uga.edu",last:null},
+      {u:"gsandrone",e:"g.sandrone@italfarmacogroup.com",last:null},
+      {u:"spetrovic",e:"spetrovic@ucla.edu",last:"2026-03-27"},
+      {u:"berg1029",e:"kyle.berger@rochester.edu",last:null},
+    ];
+
+    function classifyInstitution(email) {
+      if (!email) return "Personal/Commercial";
+      const d = email.toLowerCase().split("@")[1] || "";
+      const personal = ["gmail","yahoo","hotmail","outlook","icloud","163.com","qq.com","yandex","web.de","libero.it","mail.ru","ya.ru"];
+      const commercial = ["inito.com","profoundtx.com","veraxa.com","eurosea.de","miltenyi.com","meso-scale.com","nyxbioscience.com","curekcnh1.org","its.jnj.com","stjude.org","cj.net","allist.com.cn","drreddys.com","ccsdli.org","italfarmacogroup.com","aganitha.ai","zjhlgroup.com"];
+      if (personal.some(k => d.includes(k))) return "Personal/Commercial";
+      if (commercial.some(k => d.includes(k))) return "Personal/Commercial";
+      return "Academic";
+    }
+
+    function getCountry(email) {
+      if (!email) return "Other";
+      const d = email.toLowerCase().split("@")[1] || "";
+      if (d.endsWith(".cn")||d.includes("shanghaitech")||d.includes("sjtu")||d.includes("westlake")||d.includes("hunnu")||d.includes("im.ac.cn")||d.includes("pku")||d.includes("hsc.pku")||d.includes("stu.pku")||d.includes("rjh.com.cn")||d.includes("163.com")||d.includes("qq.com")||d.includes("ucas")) return "China";
+      if (d.endsWith(".de")||d.includes("uni-duesseldorf")||d.includes("uni-freiburg")||d.includes("uni-marburg")||d.includes("uni-frankfurt")||d.includes("helmholtz")||d.includes("helmoltz")||d.includes("leibniz")||d.includes("hhu.de")||d.includes("pharmazie")) return "Germany";
+      if (d.endsWith(".fr")||d.includes("inserm")||d.includes("univ-rennes")||d.includes("ibs.fr")) return "France";
+      if (d.includes("umich")||d.includes("tulane")||d.includes("emory")||d.includes("unl.edu")||d.includes("sas.upenn")||d.includes("umbc")||d.includes("uic.edu")||d.includes("rpi.edu")||d.includes("vcu.edu")||d.includes("wsu.edu")||d.includes("uga.edu")||d.includes("coh.org")||d.includes("harvard")||d.includes("colorado.edu")||d.includes("udel.edu")||d.includes("ncsu.edu")||d.includes("ucla.edu")||d.includes("rochester.edu")||d.includes("ucsd.edu")||d.includes("ucr.edu")||d.includes("icloud.com")) return "USA";
+      if (d.endsWith(".in")||d.includes("iitg")||d.includes("itbhu")||d.includes("iith")||d.includes("iisc")||d.includes("iiserpune")||d.includes("ashoka")||d.includes("gbu.edu.in")||d.includes("pbi.ac.in")||d.includes("sastra")||d.includes("instem")) return "India";
+      if (d.endsWith(".kr")||d.includes("gist.ac.kr")||d.includes("korea.ac.kr")||d.includes("postech")||d.includes("soongsil")||d.includes("naver.com")||d.includes("krict")) return "South Korea";
+      if (d.endsWith(".uk")||d.includes("bristol")||d.includes("essex")||d.includes("newcastle")||d.includes("leeds")||d.includes("nottingham")||d.includes("northumbria")||d.includes("imperial")||d.includes("isomerase")||d.includes("cam.ac.uk")) return "UK";
+      if (d.endsWith(".it")||d.includes("unina")||d.includes("italfarmaco")) return "Italy";
+      if (d.includes("hbku")||d.endsWith(".qa")) return "Qatar";
+      if (d.endsWith(".br")||d.includes("usp.br")) return "Brazil";
+      if (d.endsWith(".au")||d.includes("uq.edu.au")||d.includes("adelaide")) return "Australia";
+      if (d.endsWith(".ca")||d.includes("ulaval")||d.includes("uwo.ca")||d.includes("utoronto")||d.includes("cshawi")||d.includes("uhn.ca")||d.includes("cnete")) return "Canada";
+      if (d.endsWith(".ru")||d.includes("yandex")||d.includes("phystech")||d.includes("ya.ru")||d.includes("mail.ru")) return "Russia";
+      if (d.endsWith(".pl")||d.includes("ibb.waw")) return "Poland";
+      if (d.endsWith(".es")||d.includes("csic")||d.includes("iqf")) return "Spain";
+      if (d.endsWith(".ch")||d.includes("uzh.ch")||d.includes("psi.ch")||d.includes("unibe.ch")) return "Switzerland";
+      if (d.endsWith(".ar")||d.includes("unc.edu.ar")) return "Argentina";
+      if (d.endsWith(".be")||d.includes("vub.be")) return "Belgium";
+      if (d.endsWith(".pt")||d.includes("itqb")) return "Portugal";
+      if (d.endsWith(".mx")||d.includes("ipicyt")) return "Mexico";
+      if (d.endsWith(".dk")||d.includes("ku.dk")) return "Denmark";
+      if (d.endsWith(".hk")||d.includes("ust.hk")||d.includes("cuhk")||d.includes("link.cuhk")) return "Hong Kong";
+      if (d.endsWith(".sg")||d.includes("a-star")) return "Singapore";
+      if (d.endsWith(".vn")||d.includes("hus.edu.vn")) return "Vietnam";
+      if (d.endsWith(".za")||d.includes("tuks.co.za")) return "South Africa";
+      return "Other";
+    }
+
+    const seen = new Set();
+    const allUsers = users.filter(u => { if (seen.has(u.u)) return false; seen.add(u.u); return true; });
+    allUsers.forEach(u => { u.country = getCountry(u.e); u.instType = classifyInstitution(u.e); if (u.last) u.month = u.last.slice(0,7); });
+
+    const active = allUsers.filter(u => u.last != null).sort((a,b) => a.last.localeCompare(b.last));
+    const allMonths = [...new Set(active.map(u => u.month))].sort().filter(m => m >= "2025-03");
+
+    function getCumulative(filter, arr) { let c=0; return allMonths.map(m => { c += arr.filter(u => u.month===m && filter(u)).length; return c; }); }
+    function getNew(filter, arr) { return allMonths.map(m => arr.filter(u => u.month===m && filter(u)).length); }
+
+    const COLORS = {
+      Academic:"#185FA5","Personal/Commercial":"#D85A30",
+      China:"#185FA5",USA:"#1D9E75",Germany:"#D85A30",India:"#BA7517",
+      UK:"#534AB7",France:"#D4537E",Italy:"#3B6D11","South Korea":"#639922",
+      Brazil:"#0F6E56",Australia:"#993C1D",Canada:"#854F0B",Russia:"#3C3489",
+      Switzerland:"#0F6E56",Spain:"#993556",Other:"#888780",
+    };
+
+    function App() {
+      const [view, setView] = useState("cumulative");
+      const [groupBy, setGroupBy] = useState("total");
+      const chartRef = useRef(null);
+      const chartInst = useRef(null);
+
+      useEffect(() => {
+        if (!chartRef.current) return;
+        if (chartInst.current) chartInst.current.destroy();
+        const isCum = view === "cumulative";
+        const fn = isCum ? getCumulative : getNew;
+        let datasets = [];
+        if (groupBy === "total") {
+          datasets = [{ label:"Users", data:fn(()=>true,active), borderColor:"#185FA5", backgroundColor:"rgba(24,95,165,0.1)", fill:isCum, tension:0.4, pointRadius:3 }];
+        } else if (groupBy === "institution") {
+          ["Academic","Personal/Commercial"].forEach(t => {
+            datasets.push({ label:t, data:fn(u=>u.instType===t,active), borderColor:COLORS[t], backgroundColor:COLORS[t]+"22", fill:false, tension:0.4, pointRadius:3 });
+          });
+        } else {
+          const topC = Object.entries(active.reduce((a,u)=>{a[u.country]=(a[u.country]||0)+1;return a;},{}))
+            .sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+          topC.forEach(c => {
+            datasets.push({ label:c, data:fn(u=>u.country===c,active), borderColor:COLORS[c]||"#888", backgroundColor:(COLORS[c]||"#888")+"22", fill:false, tension:0.4, pointRadius:3 });
+          });
+        }
+        const labels = allMonths.map(m => {
+          const [y,mo] = m.split("-");
+          return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+mo-1]+" '"+y.slice(2);
+        });
+        chartInst.current = new Chart(chartRef.current, {
+          type:"line", data:{labels,datasets},
+          options:{
+            responsive:true, maintainAspectRatio:false,
+            interaction:{mode:"index",intersect:false},
+            plugins:{ legend:{display:false}, tooltip:{backgroundColor:"#fff",titleColor:"#222",bodyColor:"#444",borderColor:"#ddd",borderWidth:1} },
+            scales:{
+              x:{grid:{color:"rgba(0,0,0,0.05)"},ticks:{maxRotation:45,autoSkip:true,maxTicksLimit:14,color:"#888",fontSize:11}},
+              y:{grid:{color:"rgba(0,0,0,0.05)"},ticks:{color:"#888",fontSize:11}}
+            }
+          }
+        });
+      }, [view, groupBy]);
+
+      const totalAll = allUsers.length;
+      const nActive = active.length;
+      const countries = new Set(active.map(u=>u.country)).size;
+      const recent2025 = active.filter(u=>u.last>="2025-01-01").length;
+
+      const topCountries = Object.entries(
+        allUsers.reduce((a,u)=>{a[u.country]=(a[u.country]||0)+1;return a;},{})
+      ).sort((a,b)=>b[1]-a[1]).slice(0,10);
+
+      const btnB = {padding:"5px 14px",fontSize:13,cursor:"pointer",borderRadius:6,border:"1px solid #ddd",background:"transparent",color:"#666"};
+      const btnA = {...btnB,background:"#f0f0ee",color:"#111",fontWeight:500};
+
+      const legendItems = (() => {
+        if (groupBy==="total") return [{label:"Users",color:"#185FA5"}];
+        if (groupBy==="institution") return ["Academic","Personal/Commercial"].map(t=>({label:t,color:COLORS[t]}));
+        return Object.entries(active.reduce((a,u)=>{a[u.country]=(a[u.country]||0)+1;return a;},{}))
+          .sort((a,b)=>b[1]-a[1]).slice(0,8).map(([c])=>({label:c,color:COLORS[c]||"#888"}));
+      })();
+
+      return (
+        <div>
+          <h1>User Analytics Dashboard</h1>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:20}}>
+            {[{label:"Total registered",val:totalAll},{label:"Active (logged in)",val:nActive},{label:"Countries",val:countries},{label:"Since 2025",val:recent2025}].map(c=>(
+              <div key={c.label} style={{background:"#f5f5f3",borderRadius:8,padding:"10px 14px"}}>
+                <div style={{fontSize:12,color:"#888",marginBottom:4}}>{c.label}</div>
+                <div style={{fontSize:22,fontWeight:500}}>{c.val}</div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{display:"flex",gap:8,marginBottom:12,flexWrap:"wrap",alignItems:"center"}}>
+            <div style={{display:"flex",gap:4}}>
+              {["cumulative","monthly"].map(v=>(
+                <button key={v} style={view===v?btnA:btnB} onClick={()=>setView(v)}>
+                  {v==="cumulative"?"Cumulative":"Monthly new"}
+                </button>
+              ))}
+            </div>
+            <div style={{display:"flex",gap:4,marginLeft:8}}>
+              {[["total","Total"],["institution","By institution"],["country","By country"]].map(([k,l])=>(
+                <button key={k} style={groupBy===k?btnA:btnB} onClick={()=>setGroupBy(k)}>{l}</button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{display:"flex",flexWrap:"wrap",gap:12,marginBottom:10}}>
+            {legendItems.map(l=>(
+              <span key={l.label} style={{display:"flex",alignItems:"center",gap:5,fontSize:12,color:"#666"}}>
+                <span style={{width:18,height:3,background:l.color,borderRadius:2,display:"inline-block"}}/>
+                {l.label}
+              </span>
+            ))}
+          </div>
+
+          <div style={{position:"relative",width:"100%",height:320}}>
+            <canvas ref={chartRef}/>
+          </div>
+
+          <div style={{marginTop:24}}>
+            <div style={{fontSize:13,fontWeight:500,color:"#888",marginBottom:10}}>All users by country</div>
+            <div style={{display:"flex",flexDirection:"column",gap:6}}>
+              {topCountries.map(([country,count])=>(
+                <div key={country} style={{display:"flex",alignItems:"center",gap:10}}>
+                  <div style={{width:90,fontSize:12,color:"#666",textAlign:"right",flexShrink:0}}>{country}</div>
+                  <div style={{flex:1,background:"#f0f0ee",borderRadius:4,height:18,overflow:"hidden"}}>
+                    <div style={{width:(count/topCountries[0][1]*100)+"%",background:COLORS[country]||"#888",height:"100%",borderRadius:4}}/>
+                  </div>
+                  <div style={{width:24,fontSize:12,fontWeight:500}}>{count}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
